@@ -1,6 +1,6 @@
 """学生信息管理系统（命令行版）。
 
-功能：添加 / 删除学生、查看全部、录入成绩（按学科）。
+功能：添加 / 删除学生、查看全部、按学号查询、录入成绩（按学科）。
 数据保存在 students.json，关闭程序后再打开数据还在。
 带输入校验：年龄、成绩格式错误会提示重新输入。
 """
@@ -137,6 +137,15 @@ class Manager:
                 indent=2,
             )
 
+    # ---------- 查询 ----------
+
+    def find_student(self, stu_id):
+        """按学号查找，找不到返回 None。"""
+        for stu in self.stu_list:
+            if stu.stu_id == stu_id:
+                return stu
+        return None
+
     # ---------- 交互输入 ----------
 
     @staticmethod
@@ -152,7 +161,8 @@ class Manager:
     def ask_scores():
         """反复询问直到成绩格式合法。"""
         while True:
-            result = parse_score_line(input("请输入成绩(学科-分数, 学科-分数)"))
+            text = input("请输入成绩(学科-分数, 学科-分数)")
+            result = parse_score_line(text)
             if result is not None:
                 return result
             print("格式不对，示例：Math-90,English-80（分数 0-100）")
@@ -172,10 +182,7 @@ class Manager:
 
     def del_student(self):
         sid = input("请输入学号：").strip()
-        target = None
-        for stu in self.stu_list:
-            if stu.stu_id == sid:
-                target = stu
+        target = self.find_student(sid)
         if target:
             self.stu_list.remove(target)
             self.save()
@@ -190,17 +197,25 @@ class Manager:
         else:
             print("暂无学生！")
 
+    def query_student(self):
+        sid = input("请输入学号：").strip()
+        stu = self.find_student(sid)
+        if stu:
+            print(stu)
+        else:
+            print("未找到该学号！")
+
     def set_score(self):
         sid = input("请输入学号：").strip()
-        for stu in self.stu_list:
-            if stu.stu_id == sid:
-                pairs = self.ask_scores()
-                for subject, score in pairs:
-                    stu.add_scores(subject, score)
-                self.save()
-                print("添加成功！")
-                return
-        print("学号有误！")
+        stu = self.find_student(sid)
+        if stu:
+            pairs = self.ask_scores()
+            for subject, score in pairs:
+                stu.add_scores(subject, score)
+            self.save()
+            print("添加成功！")
+        else:
+            print("学号有误！")
 
     def run(self):
         while True:
@@ -209,7 +224,8 @@ class Manager:
             print("2.删除学生")
             print("3.查看所有学生")
             print("4.录入成绩")
-            print("5.退出")
+            print("5.按学号查询")
+            print("6.退出")
 
             choice = input("请输入操作编号：").strip()
             if choice == "1":
@@ -221,6 +237,8 @@ class Manager:
             elif choice == "4":
                 self.set_score()
             elif choice == "5":
+                self.query_student()
+            elif choice == "6":
                 print("Good bye!")
                 break
             else:

@@ -16,6 +16,7 @@
 | 录入成绩 | 一次可录多科，格式 `学科-分数, 学科-分数` |
 | 数据持久化 | 自动存到 `students.json`，关掉重开数据还在 |
 | 输入校验 | 年龄必须是 1–120 的整数，成绩 0–100；输错会提示重输 |
+| 按学号查询 | 输入学号显示单个学生的全部信息 |
 
 ---
 
@@ -36,7 +37,8 @@ python student_manager.py
 2.删除学生
 3.查看所有学生
 4.录入成绩
-5.退出
+5.按学号查询
+6.退出
 请输入操作编号：
 ```
 
@@ -67,7 +69,7 @@ student-manager/
 ├── student_manager.py          # 全部逻辑
 ├── tests/
 │   ├── __init__.py
-│   └── test_student_manager.py # 15 个单元测试（含持久化、校验）
+│   └── test_student_manager.py # 17 个单元测试（含持久化、校验、查询）
 ├── students.json               # 运行后自动生成（已在 .gitignore 中）
 ├── README.md
 ├── LICENSE
@@ -100,7 +102,7 @@ python -m unittest discover -s tests -t . -v
 预期输出：
 
 ```text
-Ran 15 tests in 0.013s
+Ran 17 tests in 0.016s
 
 OK
 ```
@@ -111,7 +113,7 @@ OK
 
 - [x] 成绩持久化（保存到 students.json）
 - [x] 输入校验（年龄必须是数字、成绩 0–100）
-- [ ] 按学号查询单个学生
+- [x] 按学号查询单个学生
 - [ ] 导出成绩到 CSV
 - [ ] 用 `argparse` 改成子命令模式
 

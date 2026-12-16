@@ -119,5 +119,24 @@ class TestPersistence(unittest.TestCase):
         self.assertEqual(manager.stu_list, [])
 
 
+class TestFind(unittest.TestCase):
+    def setUp(self):
+        Student.count = 0
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.data_file = os.path.join(self.temp_dir.name, "students.json")
+        self.manager = Manager(self.data_file)
+        self.stu = Student("张三", 18, "男")
+        self.manager.stu_list.append(self.stu)
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_find_existing(self):
+        self.assertIs(self.manager.find_student(self.stu.stu_id), self.stu)
+
+    def test_find_missing_returns_none(self):
+        self.assertIsNone(self.manager.find_student("9999999"))
+
+
 if __name__ == "__main__":
     unittest.main()
