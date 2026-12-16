@@ -3,6 +3,7 @@
 运行：python -m unittest discover -s tests -t . -v
 """
 
+import csv
 import json
 import os
 import tempfile
@@ -136,6 +137,41 @@ class TestFind(unittest.TestCase):
 
     def test_find_missing_returns_none(self):
         self.assertIsNone(self.manager.find_student("9999999"))
+
+
+class TestExportCsv(unittest.TestCase):
+    def setUp(self):
+        Student.count = 0
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.data_file = os.path.join(self.temp_dir.name, "students.json")
+        self.csv_file = os.path.join(self.temp_dir.name, "grades.csv")
+        self.manager = Manager(self.data_file)
+        stu = Student("张三", 18, "男")
+        stu.add_scores("Math", 90)
+        self.manager.stu_list.append(stu)
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_header_and_row(self):
+        self.manager.export_csv(self.csv_file)
+
+        with open(self.csv_file, encoding="utf-8-sig", newline="") as file:
+            rows = list(csv.reader(file))
+
+        self.assertEqual(rows[0][0], "学号")
+        self.assertEqual(rows[1][1], "张三")
+        self.assertEqual(rows[1][-1], "90.0")
+
+    def test_empty_list_still_writes_header(self):
+        manager = Manager(self.data_file)
+        manager.export_csv(self.csv_file)
+
+        with open(self.csv_file, encoding="utf-8-sig", newline="") as file:
+            rows = list(csv.reader(file))
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], "学号")
 
 
 if __name__ == "__main__":

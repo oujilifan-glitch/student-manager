@@ -1,15 +1,17 @@
 """学生信息管理系统（命令行版）。
 
-功能：添加 / 删除学生、查看全部、按学号查询、录入成绩（按学科）。
+功能：添加 / 删除学生、查看全部、按学号查询、录入成绩（按学科）、导出 CSV。
 数据保存在 students.json，关闭程序后再打开数据还在。
 带输入校验：年龄、成绩格式错误会提示重新输入。
 """
 
+import csv
 import json
 import os
 from datetime import datetime
 
 DATA_FILE = "students.json"
+CSV_FILE = "grades.csv"
 MIN_AGE = 1
 MAX_AGE = 120
 
@@ -137,6 +139,18 @@ class Manager:
                 indent=2,
             )
 
+    def export_csv(self, path=CSV_FILE):
+        """导出全部学生到 CSV，Excel 可直接打开。"""
+        with open(path, "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file)
+            writer.writerow(["学号", "姓名", "年龄", "性别", "成绩", "平均分"])
+            for stu in self.stu_list:
+                pairs = stu.scores.items()
+                detail = "; ".join(f"{k}:{v}" for k, v in pairs)
+                writer.writerow([stu.stu_id, stu.name, stu.age,
+                                 stu.gender, detail, stu.calcu_avg()])
+        return path
+
     # ---------- 查询 ----------
 
     def find_student(self, stu_id):
@@ -225,7 +239,8 @@ class Manager:
             print("3.查看所有学生")
             print("4.录入成绩")
             print("5.按学号查询")
-            print("6.退出")
+            print("6.导出CSV")
+            print("7.退出")
 
             choice = input("请输入操作编号：").strip()
             if choice == "1":
@@ -239,6 +254,9 @@ class Manager:
             elif choice == "5":
                 self.query_student()
             elif choice == "6":
+                path = self.export_csv()
+                print(f"已导出到 {path}")
+            elif choice == "7":
                 print("Good bye!")
                 break
             else:
