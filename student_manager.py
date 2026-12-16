@@ -1,10 +1,14 @@
 """学生信息管理系统（命令行版）。
 
 功能：添加 / 删除学生、查看全部、录入成绩（按学科）。
-每个学生自动生成学号，成绩存在字典里，可算平均分。
+数据保存在 students.json，关闭程序后再打开数据还在。
 """
 
+import json
+import os
 from datetime import datetime
+
+DATA_FILE = "students.json"
 
 
 class Person:
@@ -21,10 +25,13 @@ class Student(Person):
 
     count = 0
 
-    def __init__(self, name, age, gender):
+    def __init__(self, name, age, gender, stu_id=None):
         super().__init__(name, age, gender)
-        Student.count += 1
-        self.stu_id = f"{datetime.now().year}{Student.count:03d}"
+        if stu_id is None:
+            Student.count += 1
+            self.stu_id = f"{datetime.now().year}{Student.count:03d}"
+        else:
+            self.stu_id = stu_id
         self.scores = {}
 
     def add_scores(self, subject, score):
@@ -35,6 +42,28 @@ class Student(Person):
             return sum(self.scores.values()) / len(self.scores)
         return 0
 
+    def to_dict(self):
+        """转成可写入 JSON 的字典。"""
+        return {
+            "stu_id": self.stu_id,
+            "name": self.name,
+            "age": self.age,
+            "gender": self.gender,
+            "scores": self.scores,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        """从 JSON 字典还原学生对象（保留原学号）。"""
+        student = cls(
+            data["name"],
+            data["age"],
+            data["gender"],
+            stu_id=data["stu_id"],
+        )
+        student.scores = dict(data.get("scores", {}))
+        return student
+
     def __str__(self):
         return (f"{self.name}--{self.age}--{self.gender}, "
                 f"成绩{self.scores}, 平均分{self.calcu_avg()}")
@@ -43,8 +72,37 @@ class Student(Person):
 class Manager:
     """管理所有学生，并提供命令行菜单。"""
 
-    def __init__(self):
+    def __init__(self, data_file=DATA_FILE):
+        self.data_file = data_file
         self.stu_list = []
+        self.load()
+
+    # ---------- 持久化 ----------
+
+    def load(self):
+        """如果数据文件存在就读取它。"""
+        if not os.path.exists(self.data_file):
+            return
+        try:
+            with open(self.data_file, "r", encoding="utf-8") as file:
+                data = json.load(file)
+        except (json.JSONDecodeError, OSError):
+            print("数据文件损坏，已忽略。")
+            return
+        self.stu_list = [Student.from_dict(item) for item in data]
+        Student.count = len(self.stu_list)
+
+    def save(self):
+        """把当前所有学生写回文件。"""
+        with open(self.data_file, "w", encoding="utf-8") as file:
+            json.dump(
+                [student.to_dict() for student in self.stu_list],
+                file,
+                ensure_ascii=False,
+                indent=2,
+            )
+
+    # ---------- 功能 ----------
 
     def add_stu(self):
         name = input("请输入姓名：")
@@ -52,6 +110,7 @@ class Manager:
         gender = input("请输入性别：")
         stu = Student(name, age, gender)
         self.stu_list.append(stu)
+        self.save()
         print(f"添加成功！学号是{stu.stu_id}")
 
     def del_student(self):
@@ -62,6 +121,7 @@ class Manager:
                 target = stu
         if target:
             self.stu_list.remove(target)
+            self.save()
             print("删除成功！")
         else:
             print("学号有误！删除失败")
@@ -84,6 +144,7 @@ class Manager:
                     subject = subject.strip()
                     score = float(score.strip())
                     stu.add_scores(subject, score)
+                self.save()
                 print("添加成功！")
                 return
         print("学号有误！")
