@@ -7,6 +7,8 @@
 是我学习 Python 面向对象（类、继承、方法重写、`super()`、魔法方法）时做的第一个完整小程序。
 Web 界面曾借助 AI 生成，初版提示词记录在 [docs/web_ui_prompt.md](docs/web_ui_prompt.md)。
 
+**当前版本 1.1.0**，见 [更新日志与旧版对比](CHANGELOG.md)。
+
 ---
 
 ## 功能
@@ -115,6 +117,7 @@ student-manager/
 │   └── test_web_app.py         # Flask Web 路由单元测试
 ├── students.json               # 运行后自动生成（已在 .gitignore 中）
 ├── README.md
+├── CHANGELOG.md                 # 各版本更新说明与代码差异
 ├── LICENSE
 ├── .gitignore
 └── requirements.txt
