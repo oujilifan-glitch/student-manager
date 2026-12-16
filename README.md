@@ -1,5 +1,7 @@
 # 学生信息管理系统（Student Manager）
 
+[![Tests](https://github.com/oujilifan-glitch/student-manager/actions/workflows/tests.yml/badge.svg)](https://github.com/oujilifan-glitch/student-manager/actions/workflows/tests.yml)
+
 一个用 Python 写的**学生成绩管理工具**：命令行版（添加 / 删除学生、查看全部、按学科录入成绩、导出 CSV）+ 一个 Flask 网页版界面。
 
 是我学习 Python 面向对象（类、继承、方法重写、`super()`、魔法方法）时做的第一个完整小程序。
