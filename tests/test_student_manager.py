@@ -113,6 +113,25 @@ class TestPersistence(unittest.TestCase):
         manager = Manager(self.data_file)
         self.assertEqual(manager.stu_list, [])
 
+    def test_ids_not_reused_after_delete(self):
+        manager = Manager(self.data_file)
+        first = Student("张三", 18, "男")
+        second = Student("李四", 19, "女")
+        manager.stu_list.extend([first, second])
+        manager.save()
+
+        manager.stu_list.remove(first)
+        manager.save()
+
+        again = Manager(self.data_file)
+        third = Student("王五", 20, "男")
+        again.stu_list.append(third)
+        again.save()
+
+        ids = [stu.stu_id for stu in again.stu_list]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(third.stu_id.endswith("003"))
+
     def test_corrupt_file_is_ignored(self):
         with open(self.data_file, "w", encoding="utf-8") as file:
             file.write("not json")

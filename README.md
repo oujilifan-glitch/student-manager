@@ -1,6 +1,6 @@
 # 学生信息管理系统（Student Manager）
 
-一个用 Python 写的**命令行学生成绩管理工具**：添加 / 删除学生、查看全部、按学科录入成绩并自动计算平均分。
+一个用 Python 写的**学生成绩管理工具**：命令行版（添加 / 删除学生、查看全部、按学科录入成绩、导出 CSV）+ 一个 Flask 网页版界面。
 
 是我学习 Python 面向对象（类、继承、方法重写、`super()`、魔法方法）时做的第一个完整小程序。
 
@@ -64,14 +64,41 @@ python student_manager.py
 
 ---
 
+## Web 版运行
+
+命令行版无需任何第三方依赖；如果要启动 Web 界面，先安装 Flask：
+
+```bash
+pip install -r requirements.txt
+python web/app.py
+```
+
+启动后在浏览器访问 `http://127.0.0.1:5000` 即可使用（与命令行版共用同一份 `students.json` 数据文件与校验逻辑）：
+
+![Web 界面预览](docs/web_preview.png)
+
+- `GET /`：查看全部学生、成绩和平均分
+- `POST /add`：添加学生（姓名、年龄、性别）
+- `POST /score`：为指定学生录入学科成绩
+- `POST /delete/<id>`：删除学生
+- `GET /export.csv`：下载 `grades.csv`
+
+---
+
 ## 项目结构
 
 ```text
 student-manager/
-├── student_manager.py          # 全部逻辑
+├── student_manager.py          # 核心模型、持久化、校验与命令行版入口
+├── web/
+│   ├── __init__.py
+│   └── app.py                  # Flask Web 应用（复用 student_manager.py 逻辑）
+├── templates/
+│   └── student.html            # Web 页面模板（纯 HTML/CSS/少量 JS）
 ├── tests/
 │   ├── __init__.py
-│   └── test_student_manager.py # 19 个单元测试（含持久化、校验、查询、导出）
+│   ├── test_student_manager.py # 命令行核心单元测试
+│   └── test_web_app.py         # Flask Web 路由单元测试
 ├── students.json               # 运行后自动生成（已在 .gitignore 中）
 ├── README.md
 ├── LICENSE
@@ -104,7 +131,7 @@ python -m unittest discover -s tests -t . -v
 预期输出：
 
 ```text
-Ran 19 tests in 0.020s
+Ran 33 tests in 0.24s
 
 OK
 ```

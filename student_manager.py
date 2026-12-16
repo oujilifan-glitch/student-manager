@@ -118,6 +118,7 @@ class Manager:
 
     def load(self):
         """如果数据文件存在就读取它。"""
+        Student.count = 0
         if not os.path.exists(self.data_file):
             return
         try:
@@ -127,7 +128,9 @@ class Manager:
             print("数据文件损坏，已忽略。")
             return
         self.stu_list = [Student.from_dict(item) for item in data]
-        Student.count = len(self.stu_list)
+        numbers = [int(s.stu_id[-3:]) for s in self.stu_list
+                   if s.stu_id[-3:].isdigit()]
+        Student.count = max(numbers, default=0)
 
     def save(self):
         """把当前所有学生写回文件。"""

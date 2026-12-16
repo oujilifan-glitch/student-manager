@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学生信息管理系统</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f0f4f8;
+      --border: #d0d7de;
+      --border-strong: #6e7781;
+      --text: #1f2328;
+      --text-muted: #57606a;
+      --primary: #0b57d0;
+      --primary-hover: #0842a0;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --danger-border: #fecdca;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --success-border: #abefc6;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .container {
+      max-inline-size: 1080px;
+      margin-inline: auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-block-start: 0.15rem;
+    }
+
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .forms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-block-end: 1rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .required-mark {
+      color: var(--danger);
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    select {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      min-block-size: 44px;
+      padding: 0.5rem 0.75rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+    }
+
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      margin: 0 0 1rem;
+    }
+
+    legend {
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding-inline: 0.25rem;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-block-size: 44px;
+      cursor: pointer;
+    }
+
+    .radio-option input[type="radio"] {
+      inline-size: 1.15rem;
+      block-size: 1.15rem;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .radio-option label {
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    :is(input, select):focus-visible,
+    button:focus-visible,
+    a:focus-visible,
+    .table-wrapper:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 0.875rem;
+      margin-block-start: 0.15rem;
+    }
+
+    :is(input, select):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    :is(input, select):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    :is(input, select):is(:user-valid, .user-valid-fallback) {
+      border-color: var(--success);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-block-size: 44px;
+      padding: 0.5rem 1.1rem;
+      font: inherit;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+      min-block-size: 38px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger:hover {
+      background: #fee4e2;
+    }
+
+    .btn-subtle {
+      background: var(--surface-muted);
+      color: var(--primary);
+      border-color: var(--border);
+      min-block-size: 38px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-subtle:hover {
+      background: #e2eaf5;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 0.85rem;
+    }
+
+    .table-toolbar h2 {
+      margin: 0;
+    }
+
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      min-inline-size: min(260px, 100%);
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--surface);
+      --label-2: "姓名";
+      --label-3: "年龄";
+      --label-4: "性别";
+      --label-5: "各科成绩";
+      --label-6: "平均分";
+      --label-7: "操作";
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      border-block-end: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    thead th {
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 600;
+      text-align: start;
+      padding: 0.75rem 0.9rem;
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody th,
+    tbody td {
+      padding: 0.75rem 0.9rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      text-align: start;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    .scores-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .avg-cell {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .actions form {
+      margin: 0;
+    }
+
+    .empty-state {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    @media (pointer: coarse) {
+      input[type="text"],
+      input[type="number"],
+      input[type="search"],
+      select,
+      .btn {
+        min-block-size: 48px;
+      }
+    }
+
+    @container (width < 640px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        margin: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        inset-inline-start: auto;
+        z-index: 2;
+        background: var(--surface-muted);
+        border-block-end: 1px solid var(--border);
+      }
+
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      tbody td::before {
+        font-weight: 600;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      tbody td:nth-child(2)::before { content: var(--label-2) "："; }
+      tbody td:nth-child(3)::before { content: var(--label-3) "："; }
+      tbody td:nth-child(4)::before { content: var(--label-4) "："; }
+      tbody td:nth-child(5)::before { content: var(--label-5) "："; }
+      tbody td:nth-child(6)::before { content: var(--label-6) "："; }
+      tbody td:nth-child(7)::before { content: var(--label-7) "："; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <h1>学生信息管理系统</h1>
+        <p class="subtitle">与命令行版共用同一份数据文件（<code>students.json</code>）与校验规则</p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('export_csv') }}">导出 CSV（grades.csv）</a>
+    </header>
+
+    <section class="stats" aria-label="统计概览">
+      <div class="stat-card">
+        <div class="stat-label">学生总数</div>
+        <div class="stat-value">{{ total_students }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">已录入成绩人数</div>
+        <div class="stat-value">{{ scored_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">已录成绩整体均分</div>
+        <div class="stat-value">{{ "%.2f"|format(overall_avg) if scored_count else "—" }}</div>
+      </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=True) %}
+      {% if messages %}
+        <div class="alerts" role="status" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+              <span role="img" aria-label="{{ '错误' if category == 'error' else '成功' }}">
+                {{ "⚠️" if category == "error" else "✅" }}
+              </span>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="forms-grid" aria-label="学生与成绩录入">
+      <div class="card">
+        <h2 id="add-student-heading">添加学生</h2>
+        <form action="{{ url_for('add_student') }}" method="POST" aria-labelledby="add-student-heading" data-validate-form>
+          <div class="field">
+            <label for="student-name">姓名 <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="student-name"
+              name="name"
+              required
+              maxlength="50"
+              autocomplete="name"
+              enterkeyhint="next"
+              data-error="student-name-error"
+            >
+            <div id="student-name-error" class="error-msg">
+              <span role="img" aria-label="错误">❌</span> 请输入学生姓名。
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="student-age">年龄 <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="student-age-hint" class="hint">须为 {{ min_age }}–{{ max_age }} 的整数</span>
+            <input
+              type="number"
+              id="student-age"
+              name="age"
+              min="{{ min_age }}"
+              max="{{ max_age }}"
+              step="1"
+              inputmode="numeric"
+              required
+              enterkeyhint="done"
+              aria-describedby="student-age-hint"
+              data-error="student-age-error"
+            >
+            <div id="student-age-error" class="error-msg">
+              <span role="img" aria-label="错误">❌</span> 请输入 {{ min_age }} 到 {{ max_age }} 之间的整数年龄。
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>性别</legend>
+            <div class="radio-group">
+              <span class="radio-option">
+                <input type="radio" id="gender-male" name="gender" value="男" checked>
+                <label for="gender-male">男</label>
+              </span>
+              <span class="radio-option">
+                <input type="radio" id="gender-female" name="gender" value="女">
+                <label for="gender-female">女</label>
+              </span>
+              <span class="radio-option">
+                <input type="radio" id="gender-unset" name="gender" value="未填写">
+                <label for="gender-unset">未填写</label>
+              </span>
+            </div>
+          </fieldset>
+
+          <button type="submit" class="btn btn-primary">添加学生</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 id="add-score-heading">录入成绩</h2>
+        <form action="{{ url_for('add_score') }}" method="POST" aria-labelledby="add-score-heading" data-validate-form>
+          <div class="field">
+            <label for="score-student-id">学生 <span class="required-mark" aria-hidden="true">*</span></label>
+            <select
+              id="score-student-id"
+              name="student_id"
+              required
+              data-error="score-student-error"
+              {% if not students %}disabled{% endif %}
+            >
+              {% if students %}
+                <option value="">请选择学生</option>
+                {% for stu in students %}
+                  <option value="{{ stu.stu_id }}">{{ stu.stu_id }} - {{ stu.name }}</option>
+                {% endfor %}
+              {% else %}
+                <option value="">请先添加学生</option>
+              {% endif %}
+            </select>
+            <div id="score-student-error" class="error-msg">
+              <span role="img" aria-label="错误">❌</span> 请选择一名学生。
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="score-subject">学科 <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="score-subject-hint" class="hint">例如 Math、English、语文（不可含逗号或短横线）</span>
+            <input
+              type="text"
+              id="score-subject"
+              name="subject"
+              list="subject-suggestions"
+              required
+              maxlength="40"
+              pattern="[^,，\-]+"
+              enterkeyhint="next"
+              aria-describedby="score-subject-hint"
+              data-error="score-subject-error"
+            >
+            <div id="score-subject-error" class="error-msg">
+              <span role="img" aria-label="错误">❌</span> 请输入有效学科名（不可包含逗号或短横线）。
+            </div>
+            <datalist id="subject-suggestions">
+              <option value="Math"></option>
+              <option value="English"></option>
+              <option value="语文"></option>
+              <option value="数学"></option>
+              <option value="英语"></option>
+              <option value="物理"></option>
+            </datalist>
+          </div>
+
+          <div class="field">
+            <label for="score-value">分数 <span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="score-value-hint" class="hint">范围 0–100，支持小数</span>
+            <input
+              type="number"
+              id="score-value"
+              name="score"
+              min="0"
+              max="100"
+              step="0.1"
+              inputmode="decimal"
+              required
+              enterkeyhint="done"
+              aria-describedby="score-value-hint"
+              data-error="score-value-error"
+            >
+            <div id="score-value-error" class="error-msg">
+              <span role="img" aria-label="错误">❌</span> 请输入 0 到 100 之间的分数。
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" {% if not students %}disabled{% endif %}>保存成绩</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="students-list-heading">
+      <div class="table-toolbar">
+        <h2 id="students-list-heading">学生列表</h2>
+        <search class="search-box">
+          <label for="student-filter">按学号或姓名筛选</label>
+          <input
+            type="search"
+            id="student-filter"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="输入学号或姓名…"
+          >
+        </search>
+      </div>
+
+      {% if students %}
+        <div tabindex="0" role="region" aria-labelledby="students-table-caption" class="table-wrapper">
+          <table id="students-table">
+            <caption id="students-table-caption">共 {{ total_students }} 名学生（横向可滚动，窄屏自动切换卡片视图）</caption>
+            <thead>
+              <tr>
+                <th scope="col">学号</th>
+                <th scope="col">姓名</th>
+                <th scope="col">年龄</th>
+                <th scope="col">性别</th>
+                <th scope="col">各科成绩</th>
+                <th scope="col">平均分</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for stu in students %}
+                <tr data-search="{{ (stu.stu_id ~ ' ' ~ stu.name)|lower }}">
+                  <th scope="row">{{ stu.stu_id }}</th>
+                  <td>{{ stu.name }}</td>
+                  <td>{{ stu.age }}</td>
+                  <td>{{ stu.gender }}</td>
+                  <td>
+                    {% if stu.scores %}
+                      <div class="scores-list">
+                        {% for subj, val in stu.scores.items() %}
+                          <span class="score-pill">{{ subj }}: {{ "%g"|format(val) }}</span>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      <span class="hint">暂无成绩</span>
+                    {% endif %}
+                  </td>
+                  <td class="avg-cell">{{ "%.2f"|format(stu.calcu_avg()) if stu.scores else "0" }}</td>
+                  <td>
+                    <div class="actions">
+                      <button
+                        type="button"
+                        class="btn btn-subtle js-pick-student"
+                        data-student-id="{{ stu.stu_id }}"
+                      >录分</button>
+                      <form
+                        action="{{ url_for('delete_student', stu_id=stu.stu_id) }}"
+                        method="POST"
+                        class="js-delete-form"
+                        data-student-name="{{ stu.name }}"
+                        data-student-id="{{ stu.stu_id }}"
+                      >
+                        <button type="submit" class="btn btn-danger">删除</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p id="filter-empty" class="empty-state" hidden>没有匹配的学生记录。</p>
+      {% else %}
+        <p class="empty-state">暂无学生数据，请先在上方表单中添加学生。</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // 1. Delete confirmation without inline onclick handlers
+      document.querySelectorAll('.js-delete-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+          const name = form.dataset.studentName || '';
+          const id = form.dataset.studentId || '';
+          if (!window.confirm(`确定删除学生「${name}」（学号 ${id}）吗？`)) {
+            event.preventDefault();
+          }
+        });
+      });
+
+      // 2. Quick-select student into the Add Score form
+      const studentSelect = document.getElementById('score-student-id');
+      const subjectInput = document.getElementById('score-subject');
+      document.querySelectorAll('.js-pick-student').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!studentSelect) return;
+          studentSelect.value = btn.dataset.studentId || '';
+          studentSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          if (subjectInput) subjectInput.focus();
+        });
+      });
+
+      // 3. Client-side table filtering by student ID or name
+      const filterInput = document.getElementById('student-filter');
+      const tableBody = document.querySelector('#students-table tbody');
+      const filterEmpty = document.getElementById('filter-empty');
+      if (filterInput && tableBody) {
+        filterInput.addEventListener('input', () => {
+          const query = filterInput.value.trim().toLowerCase();
+          let visibleCount = 0;
+          tableBody.querySelectorAll('tr').forEach((row) => {
+            const matches = !query || (row.dataset.search || '').includes(query);
+            row.hidden = !matches;
+            if (matches) visibleCount += 1;
+          });
+          if (filterEmpty) filterEmpty.hidden = visibleCount > 0;
+        });
+      }
+
+      // 4. Sync aria-invalid / aria-describedby with :user-invalid (with fallback)
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+      const dirtyState = new WeakMap();
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.className = 'visually-hidden';
+      document.body.append(announcer);
+      let announceTimer;
+
+      const announceError = (el) => {
+        const errorEl = el.dataset.error && document.getElementById(el.dataset.error);
+        if (!errorEl) return;
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announceTimer = setTimeout(() => {
+          announcer.textContent = errorEl.textContent.trim();
+        }, 400);
+      };
+
+      const syncField = (el, announce = false) => {
+        if (!el.matches?.('[data-validate-form] input, [data-validate-form] select')) return;
+        const isInvalid = supportsUserInvalid
+          ? el.matches(':user-invalid')
+          : Boolean(dirtyState.get(el) && !el.validity.valid);
+
+        if (!supportsUserInvalid && dirtyState.get(el)) {
+          el.classList.toggle('user-invalid-fallback', isInvalid);
+          el.classList.toggle('user-valid-fallback', !isInvalid);
+        }
+        el.setAttribute('aria-invalid', isInvalid ? 'true' : 'false');
+        linkError(el, isInvalid);
+        if (isInvalid && announce) announceError(el);
+      };
+
+      document.querySelectorAll('[data-validate-form] input, [data-validate-form] select')
+        .forEach((el) => el.setAttribute('aria-invalid', 'false'));
+
+      document.addEventListener('blur', (e) => {
+        if (!supportsUserInvalid && e.target.matches?.('[data-validate-form] input, [data-validate-form] select')) {
+          dirtyState.set(e.target, true);
+        }
+        syncField(e.target, true);
+      }, true);
+
+      document.addEventListener('input', (e) => syncField(e.target));
+      document.addEventListener('change', (e) => syncField(e.target, true), true);
+      document.addEventListener('invalid', (e) => {
+        if (!supportsUserInvalid) dirtyState.set(e.target, true);
+        syncField(e.target);
+      }, true);
+
+      // Prevent double-submission after valid submit
+      document.querySelectorAll('[data-validate-form]').forEach((form) => {
+        form.addEventListener('submit', () => {
+          const submitBtn = form.querySelector('button[type="submit"]');
+          if (submitBtn && form.checkValidity()) {
+            submitBtn.disabled = true;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
