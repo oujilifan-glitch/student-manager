@@ -2,6 +2,7 @@
 
 功能：添加 / 删除学生、查看全部、录入成绩（按学科）。
 数据保存在 students.json，关闭程序后再打开数据还在。
+带输入校验：年龄、成绩格式错误会提示重新输入。
 """
 
 import json
@@ -9,6 +10,40 @@ import os
 from datetime import datetime
 
 DATA_FILE = "students.json"
+MIN_AGE = 1
+MAX_AGE = 120
+
+
+# ---------- 输入校验（纯函数，方便测试） ----------
+
+def parse_age(text):
+    """把输入转成年龄，非法返回 None。"""
+    text = text.strip()
+    if not text.isdigit():
+        return None
+    value = int(text)
+    if not MIN_AGE <= value <= MAX_AGE:
+        return None
+    return value
+
+
+def parse_score_line(text):
+    """解析 '学科-分数, 学科-分数'，返回 [(学科, 分数)] 或 None。"""
+    result = []
+    parts = text.replace("，", ",").split(",")
+    for item in parts:
+        if "-" not in item:
+            return None
+        subject, score_text = item.split("-", 1)
+        subject = subject.strip()
+        try:
+            score = float(score_text.strip())
+        except ValueError:
+            return None
+        if not subject or not 0 <= score <= 100:
+            return None
+        result.append((subject, score))
+    return result or None
 
 
 class Person:
@@ -102,19 +137,41 @@ class Manager:
                 indent=2,
             )
 
+    # ---------- 交互输入 ----------
+
+    @staticmethod
+    def ask_age():
+        """反复询问直到得到合法年龄。"""
+        while True:
+            value = parse_age(input("请输入年龄："))
+            if value is not None:
+                return value
+            print(f"年龄必须是 {MIN_AGE}-{MAX_AGE} 的整数，请重新输入。")
+
+    @staticmethod
+    def ask_scores():
+        """反复询问直到成绩格式合法。"""
+        while True:
+            result = parse_score_line(input("请输入成绩(学科-分数, 学科-分数)"))
+            if result is not None:
+                return result
+            print("格式不对，示例：Math-90,English-80（分数 0-100）")
+
     # ---------- 功能 ----------
 
     def add_stu(self):
-        name = input("请输入姓名：")
-        age = input("请输入年龄：")
-        gender = input("请输入性别：")
+        name = input("请输入姓名：").strip()
+        while not name:
+            name = input("姓名不能为空，请重新输入：").strip()
+        age = self.ask_age()
+        gender = input("请输入性别：").strip() or "未填写"
         stu = Student(name, age, gender)
         self.stu_list.append(stu)
         self.save()
         print(f"添加成功！学号是{stu.stu_id}")
 
     def del_student(self):
-        sid = input("请输入学号：")
+        sid = input("请输入学号：").strip()
         target = None
         for stu in self.stu_list:
             if stu.stu_id == sid:
@@ -134,15 +191,11 @@ class Manager:
             print("暂无学生！")
 
     def set_score(self):
-        sid = input("请输入学号：")
+        sid = input("请输入学号：").strip()
         for stu in self.stu_list:
             if stu.stu_id == sid:
-                score_str = input("请输入成绩(学科-分数, 学科-分数)")
-                score_list = score_str.replace("，", ",").split(",")
-                for item in score_list:
-                    subject, score = item.split("-")
-                    subject = subject.strip()
-                    score = float(score.strip())
+                pairs = self.ask_scores()
+                for subject, score in pairs:
                     stu.add_scores(subject, score)
                 self.save()
                 print("添加成功！")
@@ -158,7 +211,7 @@ class Manager:
             print("4.录入成绩")
             print("5.退出")
 
-            choice = input("请输入操作编号：")
+            choice = input("请输入操作编号：").strip()
             if choice == "1":
                 self.add_stu()
             elif choice == "2":

@@ -8,7 +8,7 @@ import os
 import tempfile
 import unittest
 
-from student_manager import Manager, Student
+from student_manager import Manager, Student, parse_age, parse_score_line
 
 
 class TestStudent(unittest.TestCase):
@@ -33,6 +33,45 @@ class TestStudent(unittest.TestCase):
     def test_str_contains_name(self):
         stu = Student("赵六", 18, "男")
         self.assertIn("赵六", str(stu))
+
+
+class TestValidation(unittest.TestCase):
+    def test_age_basic(self):
+        self.assertEqual(parse_age("18"), 18)
+        self.assertEqual(parse_age(" 18 "), 18)
+
+    def test_age_rejects_non_numbers(self):
+        self.assertIsNone(parse_age("abc"))
+        self.assertIsNone(parse_age(""))
+        self.assertIsNone(parse_age("18.5"))
+        self.assertIsNone(parse_age("-5"))
+
+    def test_age_rejects_out_of_range(self):
+        self.assertIsNone(parse_age("0"))
+        self.assertIsNone(parse_age("121"))
+
+    def test_score_line_ok(self):
+        self.assertEqual(
+            parse_score_line("Math-90,English-80"),
+            [("Math", 90.0), ("English", 80.0)],
+        )
+
+    def test_score_line_accepts_chinese_comma(self):
+        self.assertEqual(
+            parse_score_line("Math-90，English-80"),
+            [("Math", 90.0), ("English", 80.0)],
+        )
+
+    def test_score_line_rejects_bad_format(self):
+        self.assertIsNone(parse_score_line("Math"))
+        self.assertIsNone(parse_score_line("Math-abc"))
+        self.assertIsNone(parse_score_line(""))
+        self.assertIsNone(parse_score_line("Math-101"))
+        self.assertIsNone(parse_score_line("Math--5"))
+
+    def test_score_line_allows_boundaries(self):
+        self.assertEqual(parse_score_line("Math-0"), [("Math", 0.0)])
+        self.assertEqual(parse_score_line("Math-100"), [("Math", 100.0)])
 
 
 class TestPersistence(unittest.TestCase):

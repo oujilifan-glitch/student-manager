@@ -15,6 +15,7 @@
 | 查看全部 | 列表显示所有学生及其成绩、平均分 |
 | 录入成绩 | 一次可录多科，格式 `学科-分数, 学科-分数` |
 | 数据持久化 | 自动存到 `students.json`，关掉重开数据还在 |
+| 输入校验 | 年龄必须是 1–120 的整数，成绩 0–100；输错会提示重输 |
 
 ---
 
@@ -66,7 +67,7 @@ student-manager/
 ├── student_manager.py          # 全部逻辑
 ├── tests/
 │   ├── __init__.py
-│   └── test_student_manager.py # 8 个单元测试（含持久化）
+│   └── test_student_manager.py # 15 个单元测试（含持久化、校验）
 ├── students.json               # 运行后自动生成（已在 .gitignore 中）
 ├── README.md
 ├── LICENSE
@@ -99,7 +100,7 @@ python -m unittest discover -s tests -t . -v
 预期输出：
 
 ```text
-Ran 8 tests in 0.013s
+Ran 15 tests in 0.013s
 
 OK
 ```
@@ -109,7 +110,7 @@ OK
 ## 后续可做
 
 - [x] 成绩持久化（保存到 students.json）
-- [ ] 输入校验（年龄必须是数字、成绩 0–100）
+- [x] 输入校验（年龄必须是数字、成绩 0–100）
 - [ ] 按学号查询单个学生
 - [ ] 导出成绩到 CSV
 - [ ] 用 `argparse` 改成子命令模式
