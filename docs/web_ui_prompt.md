@@ -60,8 +60,8 @@ git add .
 git commit -m "Add web frontend"
 git push -u origin web-frontend
 
-# 4. 不满意就丢
-git checkout -- .
+# 4. 暂存未提交的改动，之后可以用 git stash pop 恢复
+git stash push -u -m "Web frontend draft"
 ```
 
 ## 接受这次改动
